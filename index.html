@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <title>Detetive das Palavras + Planos – Portuguese Learner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --accent: #14A6A6;
+      --accent-soft: #e6f7f7;
+      --accent-2: #ffb74d;
+      --text-main: #222;
+      --text-muted: #666;
+      --shadow-soft: 0 8px 20px rgba(0,0,0,0.06);
+      --radius-lg: 18px;
+      --danger:#e53935;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #e3f2fd 0, #f4f7fb 45%, #f4f7fb 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 24px 16px 40px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .page {
+      max-width: 1100px;
+      width: 100%;
+    }
+
+    header.page-header {
+      margin-bottom: 24px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .header-top-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    header.page-header h1 {
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      margin: 0;
+    }
+
+    header.page-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* language toggle */
+    .lang-toggle{
+      background: #ffffffaa;
+      padding:6px 10px;
+      border-radius:999px;
+      box-shadow:0 2px 6px rgba(0,0,0,0.06);
+      display:flex;
+      align-items:center;
+      gap:6px;
+      font-size:0.85rem;
+    }
+    .lang-label{
+      color:var(--text-muted);
+    }
+    .lang-buttons{
+      display:flex;
+      gap:4px;
+    }
+    .lang-btn{
+      border-radius:999px;
+      border:1px solid transparent;
+      padding:4px 8px;
+      cursor:pointer;
+      font-size:0.8rem;
+      background:transparent;
+    }
+    .lang-btn.active{
+      background:var(--accent);
+      color:#fff;
+      border-color:var(--accent);
+    }
+    .lang-btn:not(.active){
+      border-color:#d0d7e6;
+      color:#1f2a3a;
+      background:#f7f9ff;
+    }
+
+    /* GENERAL CARD STYLES */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 18px 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: -80px;
+      right: -80px;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(200,220,255,0.7), transparent);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title span.emoji {
+      font-size: 1.2rem;
+    }
+
+    .card-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      font-size: 0.75rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #e6f0ff;
+      color: #0b4da3;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 6px 0 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      position: relative;
+      z-index: 1;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #f5f5ff;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #ffe8c6;
+      overflow: hidden;
+      margin-top: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffb74d, #ff8a65);
+      transition: width 0.25s ease;
+    }
+
+    .btn {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      transition: transform 0.08s ease, box-shadow 0.08s ease,
+      background 0.12s;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: #2c8ef4;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(44,142,244,0.36);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 7px 14px rgba(44,142,244,0.46);
+    }
+
+    .btn-ghost {
+      background: rgba(44,142,244,0.06);
+      color: #0b4da3;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(44,142,244,0.12);
+      transform: translateY(-1px);
+    }
+
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    .feedback {
+      font-size: 0.9rem;
+      min-height: 20px;
+      margin: 4px 0 4px;
+      font-weight: 500;
+    }
+
+    .feedback.ok {
+      color: #4caf50;
+    }
+
+    .feedback.bad {
+      color: #e53935;
+    }
+
+    .section-title {
+      margin-top: 6px;
+      margin-bottom: 12px;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    /* CHARACTERS MINI AVATARS */
+
+    .characters-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+      flex-wrap: wrap;
+    }
+
+    .character {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .character-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      background: #ffe0ba;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+      margin-bottom: 4px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease,
+      background 0.15s ease;
+    }
+
+    .character-label {
+      font-size: 0.75rem;
+    }
+
+    .character-ana.angry .character-avatar {
+      background: #ffc1c1;
+      box-shadow: 0 0 0 3px #ff8a80;
+      animation: abanar 0.3s ease-in-out 0s 4;
+    }
+
+    .character-ana.happy .character-avatar {
+      background: #c8e6c9;
+      box-shadow: 0 0 0 3px #a5d6a7;
+      animation: saltitar 0.4s ease-in-out 0s 3;
+    }
+
+    @keyframes abanar {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      50% { transform: translateX(3px); }
+      75% { transform: translateX(-3px); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes saltitar {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+      100% { transform: translateY(0); }
+    }
+
+    .story-box {
+      background: #fff9f3;
+      border-radius: 14px;
+      padding: 12px 12px 10px;
+      border: 1px solid #ffe0ba;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      margin-top: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .story-box p {
+      margin-bottom: 6px;
+    }
+
+    .clue {
+      font-weight: 600;
+      color: #d16a05;
+    }
+
+    .question-block {
+      margin-top: 10px;
+      background: #fffdf7;
+      border-radius: 12px;
+      padding: 10px 10px 8px;
+      border: 1px dashed #ffe0ba;
+      font-size: 0.92rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .question-text {
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .question-options {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .question-options label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .question-options input[type="radio"] {
+      accent-color: var(--accent-2);
+    }
+
+    .highlight {
+      background: #fff3cd;
+      padding: 2px 4px;
+      border-radius: 6px;
+    }
+
+    /* QUIZ (Palavra Perdida) */
+
+    .sentence-box {
+      background: #f7f9ff;
+      border-radius: 14px;
+      padding: 14px 12px;
+      margin: 10px 0 14px;
+      border: 1px solid #d8e2ff;
+      font-size: 1rem;
+      line-height: 1.5;
+      position: relative;
+      z-index: 1;
+    }
+
+    .blank {
+      display: inline-block;
+      min-width: 60px;
+      padding: 2px 4px;
+      border-bottom: 2px dashed #0b4da3;
+      text-align: center;
+      font-weight: 600;
+      color: #0b4da3;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      border-radius: 999px;
+      border: 1px solid #dce6f5;
+      padding: 8px 10px;
+      font-size: 0.95rem;
+      background: #fff;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+      transition: transform 0.08s ease, box-shadow 0.08s ease,
+      background 0.12s, border-color 0.12s;
+    }
+
+    .option-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 10px rgba(0,0,0,0.06);
+    }
+
+    .option-btn.correct {
+      background: #4caf50;
+      border-color: #4caf50;
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: #e53935;
+      border-color: #e53935;
+      color: #fff;
+    }
+
+    .results {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #c5d0f0;
+    }
+
+    .results h3 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .result-item {
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      background: #f8f9ff;
+      border-left: 4px solid #c5cae9;
+    }
+
+    .result-item.ok {
+      border-left-color: #4caf50;
+      background: #e8f5e9;
+    }
+
+    .result-item.bad {
+      border-left-color: #e53935;
+      background: #ffebee;
+    }
+
+    .result-sentence {
+      margin-bottom: 2px;
+    }
+
+    .result-detail {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* PLANOS & SUBSCRIÇÕES */
+
+    .plans-section-title {
+      margin-top: 24px;
+      margin-bottom: 8px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .plans-section-subtitle {
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .plans-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .plans-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .plan-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(20,40,60,.06);
+      border: 1px solid #eef1f5;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .plan-card.expired {
+      opacity: 0.7;
+      border-color: #ffcdd2;
+    }
+
+    .plan-badge {
+      position: absolute;
+      top: 12px;
+      right: -32px;
+      background: #ff9800;
+      color: #fff;
+      padding: 6px 48px;
+      transform: rotate(35deg);
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .5px;
+    }
+
+    .plan-badge.expired {
+      background: var(--danger);
+    }
+
+    .plan-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .plan-price {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin: 4px 0 10px;
+    }
+
+    .plan-price .num {
+      font-size: 1.7rem;
+      font-weight: 800;
+    }
+
+    .plan-price .per {
+      color: var(--text-muted);
+      font-size: .9rem;
+    }
+
+    .plan-features {
+      list-style: none;
+      margin: 10px 0 14px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-grow: 1;
+    }
+
+    .plan-features li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .plan-features li::before {
+      content: "✔";
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      width: 20px;
+      height: 20px;
+      line-height: 20px;
+      text-align: center;
+      font-size: .8rem;
+    }
+
+    .plan-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(20,166,166,.18);
+      transition: transform .08s, background .12s, opacity .12s;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    .plan-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .plan-btn.disabled {
+      background: #cfd8dc;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .plan-meta {
+      color: var(--text-muted);
+      font-size: .85rem;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .section-separator {
+      margin: 26px 0 14px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, #d0d7e6, transparent);
+    }
+
+    .mini-icon {
+      font-size: 1.2rem;
+      margin-left: 4px;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header class="page-header">
+    <div class="header-top-row">
+      <div>
+        <h1 id="hdr-title">Detetive das Palavras + Planos de Professor</h1>
+        <p id="hdr-subtitle">
+          Joga a história, responde ao questionário e vê os planos para professores com período grátis de 30 dias.
+        </p>
+      </div>
+      <div class="lang-toggle">
+        <span class="lang-label" id="lang-label">🌐 Idioma:</span>
+        <div class="lang-buttons">
+          <button class="lang-btn active" id="btn-pt">Português</button>
+          <button class="lang-btn" id="btn-en">English</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================== JOGO: DETETIVE DAS PALAVRAS ================== -->
+  <section id="game-section">
+    <h2 class="section-title" id="game-section-title">🕵️ Jogo: Detetive das Palavras</h2>
+
+    <article id="detective-game" class="card">
+      <!-- Personagens -->
+      <div class="characters-row">
+        <div class="character character-ana" id="personagem-ana">
+          <div class="character-avatar">
+            <span>👩‍🍳</span>
+          </div>
+          <div class="character-label" id="char-ana-label">Dona Ana</div>
+        </div>
+        <div class="character">
+          <div class="character-avatar" style="background:#bbdefb;">
+            <span>📮</span>
+          </div>
+          <div class="character-label" id="char-joao-label">João, carteiro</div>
+        </div>
+        <div class="character">
+          <div class="character-avatar" style="background:#f3e5f5;">
+            <span>📚</span>
+          </div>
+          <div class="character-label" id="char-ines-label">Inês, estudante</div>
+        </div>
+        <div class="character">
+          <div class="character-avatar" style="background:#ffe0e0;">
+            <span>📷</span>
+          </div>
+          <div class="character-label" id="char-tomas-label">Tomás, turista</div>
+        </div>
+      </div>
+
+      <div class="card-header-row">
+        <div>
+          <div class="card-title">
+            <span class="emoji">🕵️</span>
+            <span id="detective-title">Detetive das Palavras</span>
+          </div>
+          <div class="card-subtitle" id="detective-subtitle">
+            Lê a história, segue as pistas e escolhe a melhor resposta.
+          </div>
+        </div>
+        <span class="pill" id="detective-pill">História &amp; Compreensão</span>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-group">
+          <span class="status-pill" id="wd-step-label">
+            Pista <span id="wd-step">1</span>/3
+          </span>
+        </div>
+        <div class="status-group">
+          <span class="status-pill" id="wd-score-label">
+            Respostas certas: <span id="wd-score">0</span>/3
+          </span>
+        </div>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="wd-progress"></div>
+      </div>
+
+      <div class="story-box" id="wd-story"></div>
+
+      <div class="question-block" id="wd-question-block">
+        <div class="question-text" id="wd-question"></div>
+        <div class="question-options" id="wd-options"></div>
+        <div class="feedback" id="wd-feedback"></div>
+
+        <div class="controls-row">
+          <button class="btn btn-ghost" id="wd-hint">Quero uma dica 💡</button>
+          <button class="btn btn-primary" id="wd-next">
+            Confirmar resposta →
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- ========== QUESTIONÁRIO: PALAVRA PERDIDA ========== -->
+    <article id="quiz-game" class="card hidden">
+      <div class="card-header-row">
+        <div>
+          <div class="card-title">
+            <span class="emoji">🎯</span>
+            <span id="quiz-title">Questionário: Palavra Perdida</span>
+          </div>
+          <div class="card-subtitle" id="quiz-subtitle">
+            Completa as frases com a palavra certa. Todas estão ligadas à história.
+          </div>
+        </div>
+        <span class="pill" id="quiz-pill">Vocabulário &amp; Verbos</span>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-group">
+          <span class="status-pill" id="quiz-step-label">
+            Pergunta: <span id="quiz-index">1</span>/<span id="quiz-total">–</span>
+          </span>
+          <span class="status-pill" id="quiz-score-label">
+            Pontuação: <span id="quiz-score">0</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="sentence-box">
+        <span id="quiz-before"></span>
+        <span class="blank" id="quiz-blank">______</span>
+        <span id="quiz-after"></span>
+        <span class="mini-icon" id="quiz-mini-icon">🥧</span>
+      </div>
+
+      <div class="options-grid" id="quiz-options"></div>
+      <div class="feedback" id="quiz-feedback"></div>
+
+      <div class="results hidden" id="quiz-results">
+        <h3 id="quiz-results-title">As tuas respostas</h3>
+        <div id="quiz-results-list"></div>
+      </div>
+
+      <div class="controls-row">
+        <button class="btn btn-ghost" id="quiz-reset">Recomeçar o questionário</button>
+        <button class="btn btn-primary" id="quiz-next">
+          Próxima pergunta →
+        </button>
+      </div>
+    </article>
+  </section>
+
+  <div class="section-separator"></div>
+
+  <!-- ================== PLANOS & SUBSCRIÇÕES ================== -->
+  <section id="plans-section">
+    <h2 class="plans-section-title" id="plans-title">📦 Planos & Subscrições</h2>
+    <p class="plans-section-subtitle" id="plans-subtitle">
+      Tens 30 dias grátis para experimentar. Depois escolhe Teacher Basic (15 $/mês) ou Teacher Pro (20 €/mês).
+    </p>
+
+    <div class="plans-grid">
+      <!-- 30 DAY TRIAL -->
+      <article class="plan-card" id="trial-card" aria-label="Free 30-Day Trial">
+        <div class="plan-badge" id="trial-badge">30 Dias Grátis</div>
+        <div>
+          <div class="plan-title" id="trial-title">Plano Gratuito (30 Dias)</div>
+          <div class="plan-price">
+            <span class="num" id="trial-price">€ 0</span>
+            <span class="per" id="trial-per">/ 30 dias</span>
+          </div>
+          <ul class="plan-features" id="trial-features">
+            <li>Acesso limitado a jogos</li>
+            <li>Sem necessidade de cartão</li>
+            <li>Perfeito para experimentar antes de decidir</li>
+          </ul>
+        </div>
+        <div>
+          <a href="#" class="plan-btn" id="trial-button">Começar período grátis</a>
+          <p class="plan-meta" id="trial-countdown">
+            A calcular o tempo restante…
+          </p>
+        </div>
+      </article>
+
+      <!-- TEACHER BASIC – 15 $ / mês -->
+      <article class="plan-card" aria-label="Teacher Basic" id="plan-basic">
+        <div>
+          <div class="plan-title" id="basic-title">Teacher Basic</div>
+          <div class="plan-price">
+            <span class="num" id="basic-price">$ 15</span>
+            <span class="per" id="basic-per">/ mês</span>
+          </div>
+          <ul class="plan-features" id="basic-features">
+            <li>Acesso completo aos jogos básicos</li>
+            <li>Perguntas diárias de vocabulário</li>
+            <li>Conta de professor individual</li>
+          </ul>
+        </div>
+        <div>
+          <a href="#" class="plan-btn" id="basic-btn">Escolher Teacher Basic</a>
+          <p class="plan-meta" id="basic-meta">Ideal para professores com 1–2 turmas.</p>
+        </div>
+      </article>
+
+      <!-- TEACHER PRO – 20 € / mês -->
+      <article class="plan-card" aria-label="Teacher Pro" id="plan-pro">
+        <div class="plan-badge" id="pro-badge">Popular</div>
+        <div>
+          <div class="plan-title" id="pro-title">Teacher Pro</div>
+          <div class="plan-price">
+            <span class="num" id="pro-price">€ 20</span>
+            <span class="per" id="pro-per">/ mês</span>
+          </div>
+          <ul class="plan-features" id="pro-features">
+            <li>Todos os jogos + modos avançados</li>
+            <li>Gestão de várias turmas</li>
+            <li>Relatórios básicos de progresso</li>
+          </ul>
+        </div>
+        <div>
+          <a href="#" class="plan-btn" id="pro-btn">Escolher Teacher Pro</a>
+          <p class="plan-meta" id="pro-meta">Perfeito para escolas e vários grupos.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>
+
+<script>
+  /* ================== LANGUAGE DATA ================== */
+  let currentLang = "pt";
+
+  const langStatic = {
+    pt: {
+      hdrTitle: "Detetive das Palavras + Planos de Professor",
+      hdrSubtitle: "Joga a história, responde ao questionário e vê os planos para professores com período grátis de 30 dias.",
+      langLabel: "🌐 Idioma:",
+      btnPT: "Português",
+      btnEN: "English",
+      gameSectionTitle: "🕵️ Jogo: Detetive das Palavras",
+      charAna: "Dona Ana",
+      charJoao: "João, carteiro",
+      charInes: "Inês, estudante",
+      charTomas: "Tomás, turista",
+      detectiveTitle: "Detetive das Palavras",
+      detectiveSubtitle: "Lê a história, segue as pistas e escolhe a melhor resposta.",
+      detectivePill: "História & Compreensão",
+      wdStepLabelPrefix: "Pista",
+      wdScoreLabelPrefix: "Respostas certas:",
+      wdHint: "Quero uma dica 💡",
+      wdNextConfirm: "Confirmar resposta →",
+      wdNextGoToQuiz: "Ir para o Questionário de Palavras →",
+      wdChooseOption: "Escolhe uma opção primeiro. 🙂",
+      wdGood: "Muito bem, detetive! ✔",
+      wdBad: "Ainda não é isso. Lê a pista outra vez. 🔍",
+      wdEndStory: (score, total) => `
+        <p><strong>Muito bem, detetive!</strong></p>
+        <p>Terminaste o mistério do pastel de nata.</p>
+        <p>Respostas certas: <strong>${score}/${total}</strong>.</p>
+        <p>Agora podes fazer um pequeno <strong>questionário de vocabulário</strong> para praticar palavras da história.</p>
+      `,
+      wdEndQuestion: "Pronto para o questionário?",
+      quizTitle: "Questionário: Palavra Perdida",
+      quizSubtitle: "Completa as frases com a palavra certa. Todas estão ligadas à história.",
+      quizPill: "Vocabulário &amp; Verbos",
+      quizStepLabelPrefix: "Pergunta:",
+      quizScoreLabelPrefix: "Pontuação:",
+      quizResultsTitle: "As tuas respostas",
+      quizNext: "Próxima pergunta →",
+      quizNextFinal: "Ver resultado final",
+      quizReset: "Recomeçar o questionário",
+      quizChooseFirst: "Escolhe primeiro uma das palavras. 🙂",
+      quizGood: "Muito bem! ✔",
+      quizBad: correct => `Não faz mal! A resposta correta é "${correct}".`,
+      quizNoAnswer: "Não respondeste a esta pergunta.",
+      quizCorrectDetail: chosen => `A tua resposta: "${chosen}" (certa).`,
+      quizWrongDetail: (chosen, correct) => `A tua resposta: "${chosen}". A resposta certa é "${correct}".`,
+      quizFinalScore: (score, total) => `Pontuação final: ${score}/${total}.`,
+      plansTitle: "📦 Planos & Subscrições",
+      plansSubtitle: "Tens 30 dias grátis para experimentar. Depois escolhe Teacher Basic (15 $/mês) ou Teacher Pro (20 €/mês).",
+      trialTitle: "Plano Gratuito (30 Dias)",
+      trialPrice: "€ 0",
+      trialPer: "/ 30 dias",
+      trialBadge: "30 Dias Grátis",
+      trialBadgeActive: "30 Dias Grátis ativos",
+      trialBadgeExpired: "Período terminado",
+      trialFeatures: [
+        "Acesso limitado a jogos",
+        "Sem necessidade de cartão",
+        "Perfeito para experimentar antes de decidir"
+      ],
+      trialBtn: "Começar período grátis",
+      trialBtnExpired: "Período grátis terminou",
+      trialCountdownInit: "A calcular o tempo restante…",
+      trialCountdownClick: "Clica em “Começar período grátis” para iniciar os 30 dias.",
+      trialCountdownExpired: "O período grátis de 30 dias terminou. Escolhe Teacher Basic ou Teacher Pro para continuar a usar os jogos.",
+      trialAlertStart: "O teu período grátis de 30 dias começou! 🎉",
+      trialAlertExists: "O teu período grátis já está a decorrer ou terminou. Vê a mensagem abaixo.",
+      basicTitle: "Teacher Basic",
+      basicPrice: "$ 15",
+      basicPer: "/ mês",
+      basicFeatures: [
+        "Acesso completo aos jogos básicos",
+        "Perguntas diárias de vocabulário",
+        "Conta de professor individual"
+      ],
+      basicBtn: "Escolher Teacher Basic",
+      basicMeta: "Ideal para professores com 1–2 turmas.",
+      proTitle: "Teacher Pro",
+      proPrice: "€ 20",
+      proPer: "/ mês",
+      proBadge: "Popular",
+      proFeatures: [
+        "Todos os jogos + modos avançados",
+        "Gestão de várias turmas",
+        "Relatórios básicos de progresso"
+      ],
+      proBtn: "Escolher Teacher Pro",
+      proMeta: "Perfeito para escolas e vários grupos.",
+      trialTimeLeftDays: (d,h) =>
+        `Faltam ${d} dia${d === 1 ? "" : "s"} e ${h} hora${h === 1 ? "" : "s"} do teu período grátis.`,
+      trialTimeLeftHours: (h,m) =>
+        `Faltam ${h} hora${h === 1 ? "" : "s"} e ${m} minuto${m === 1 ? "" : "s"} do teu período grátis.`,
+      trialTimeLeftMinutes: m =>
+        `Faltam menos de ${m} minuto${m === 1 ? "" : "s"} do teu período grátis.`
+    },
+    en: {
+      hdrTitle: "Word Detective + Teacher Plans",
+      hdrSubtitle: "Play the story, answer the quiz and see teacher plans with a 30-day free trial.",
+      langLabel: "🌐 Language:",
+      btnPT: "Portuguese",
+      btnEN: "English",
+      gameSectionTitle: "🕵️ Game: Word Detective",
+      charAna: "Ana, owner",
+      charJoao: "João, postman",
+      charInes: "Inês, student",
+      charTomas: "Tomás, tourist",
+      detectiveTitle: "Word Detective",
+      detectiveSubtitle: "Read the story, follow the clues and choose the best answer.",
+      detectivePill: "Story & Comprehension",
+      wdStepLabelPrefix: "Clue",
+      wdScoreLabelPrefix: "Correct answers:",
+      wdHint: "Give me a hint 💡",
+      wdNextConfirm: "Confirm answer →",
+      wdNextGoToQuiz: "Go to Word Quiz →",
+      wdChooseOption: "Choose an option first. 🙂",
+      wdGood: "Great job, detective! ✔",
+      wdBad: "Not quite. Read the clue again. 🔍",
+      wdEndStory: (score, total) => `
+        <p><strong>Well done, detective!</strong></p>
+        <p>You solved the pastel de nata mystery.</p>
+        <p>Correct answers: <strong>${score}/${total}</strong>.</p>
+        <p>Now you can do a small <strong>vocabulary quiz</strong> to practise words from the story.</p>
+      `,
+      wdEndQuestion: "Ready for the quiz?",
+      quizTitle: "Quiz: Lost Word",
+      quizSubtitle: "Complete the sentences with the correct word. All of them come from the story.",
+      quizPill: "Vocabulary & Verbs",
+      quizStepLabelPrefix: "Question:",
+      quizScoreLabelPrefix: "Score:",
+      quizResultsTitle: "Your answers",
+      quizNext: "Next question →",
+      quizNextFinal: "See final result",
+      quizReset: "Restart quiz",
+      quizChooseFirst: "Pick a word first. 🙂",
+      quizGood: "Nice! ✔",
+      quizBad: correct => `No problem! The correct answer is "${correct}".`,
+      quizNoAnswer: "You didn’t answer this question.",
+      quizCorrectDetail: chosen => `Your answer: "${chosen}" (correct).`,
+      quizWrongDetail: (chosen, correct) => `Your answer: "${chosen}". The correct answer is "${correct}".`,
+      quizFinalScore: (score, total) => `Final score: ${score}/${total}.`,
+      plansTitle: "📦 Plans & Subscriptions",
+      plansSubtitle: "Get 30 days free to try. Then choose Teacher Basic (15 $/month) or Teacher Pro (20 €/month).",
+      trialTitle: "Free Plan (30 Days)",
+      trialPrice: "€ 0",
+      trialPer: "/ 30 days",
+      trialBadge: "30 Days Free",
+      trialBadgeActive: "30 Days Free active",
+      trialBadgeExpired: "Trial ended",
+      trialFeatures: [
+        "Limited access to games",
+        "No card required",
+        "Perfect to try before deciding"
+      ],
+      trialBtn: "Start free trial",
+      trialBtnExpired: "Free trial ended",
+      trialCountdownInit: "Calculating time left…",
+      trialCountdownClick: "Click “Start free trial” to begin your 30 days.",
+      trialCountdownExpired: "Your 30-day free trial has ended. Choose Teacher Basic or Teacher Pro to keep using the games.",
+      trialAlertStart: "Your 30-day free trial has started! 🎉",
+      trialAlertExists: "Your free trial is already running or has ended. Check the message below.",
+      basicTitle: "Teacher Basic",
+      basicPrice: "$ 15",
+      basicPer: "/ month",
+      basicFeatures: [
+        "Full access to basic games",
+        "Daily vocabulary questions",
+        "Individual teacher account"
+      ],
+      basicBtn: "Choose Teacher Basic",
+      basicMeta: "Ideal for teachers with 1–2 classes.",
+      proTitle: "Teacher Pro",
+      proPrice: "€ 20",
+      proPer: "/ month",
+      proBadge: "Popular",
+      proFeatures: [
+        "All games + advanced modes",
+        "Manage several classes",
+        "Basic progress reports"
+      ],
+      proBtn: "Choose Teacher Pro",
+      proMeta: "Perfect for schools and multiple groups.",
+      trialTimeLeftDays: (d,h) =>
+        `${d} day${d === 1 ? "" : "s"} and ${h} hour${h === 1 ? "" : "s"} left of your free trial.`,
+      trialTimeLeftHours: (h,m) =>
+        `${h} hour${h === 1 ? "" : "s"} and ${m} minute${m === 1 ? "" : "s"} left of your free trial.`,
+      trialTimeLeftMinutes: m =>
+        `Less than ${m} minute${m === 1 ? "" : "s"} left of your free trial.`
+    }
+  };
+
+  const detectiveStepsLang = {
+    pt: [
+      {
+        story: `
+          <p>É uma manhã de sábado na <span class="highlight">pastelaria do bairro</span>. A vitrine está cheia de bolos e <strong>pastéis de nata</strong> 🥧.</p>
+          <p>Quando a dona, a senhora Ana, abre a caixa especial, ela grita:</p>
+          <p><em>"Oh não! O meu pastel de nata favorito desapareceu!"</em></p>
+          <p>Na pastelaria estavam três pessoas: <strong>o carteiro João</strong>, <strong>a estudante Inês</strong> e <strong>o turista Tomás</strong>.</p>
+          <p class="clue">Pista: o ladrão saiu muito rápido da pastelaria, porque tinha uma entrega para fazer.</p>
+        `,
+        question: "Quem é o principal suspeito depois desta pista?",
+        options: [
+          "O carteiro João",
+          "A estudante Inês",
+          "O turista Tomás"
+        ],
+        correctIndex: 0,
+        hint: "Pensa: quem normalmente faz <strong>entregas</strong>?",
+      },
+      {
+        story: `
+          <p>O detetive faz perguntas às três pessoas:</p>
+          <p>João diz: <em>“Eu só bebi um café ☕. Depois tive de sair para entregar cartas.”</em></p>
+          <p>Inês diz: <em>“Eu estou a estudar. Nem gosto de doces.”</em></p>
+          <p>Tomás diz: <em>“Eu estou a tirar fotografias da cidade 📷 e nem entrei na pastelaria.”</em></p>
+          <p class="clue">Pista: há um guardanapo com creme em cima da mesa onde alguém bebeu café.</p>
+        `,
+        question: "Quem provavelmente comeu o pastel de nata?",
+        options: [
+          "O carteiro João",
+          "A estudante Inês",
+          "O turista Tomás"
+        ],
+        correctIndex: 0,
+        hint: "Vê a frase que fala de <strong>café</strong> e liga ao guardanapo com creme.",
+      },
+      {
+        story: `
+          <p>A senhora Ana não está zangada. Ela ri e diz:</p>
+          <p><em>“João, da próxima vez, pede primeiro. Eu ofereço-te um pastel de nata!”</em> 😊</p>
+          <p class="clue">Última pergunta: vamos ver se percebeste bem a história.</p>
+        `,
+        question: "Porque é que João levou o pastel de nata?",
+        options: [
+          "Porque estava atrasado para entregar cartas e levou um lanche.",
+          "Porque queria fazer uma surpresa para Inês.",
+          "Porque o turista pediu para ele levar o pastel."
+        ],
+        correctIndex: 0,
+        hint: "Lembra-te da primeira pista: ele tinha uma <strong>entrega</strong> e saiu rápido.",
+      },
+    ],
+    en: [
+      {
+        story: `
+          <p>It’s Saturday morning at the <span class="highlight">neighbourhood pastry shop</span>. The window is full of cakes and <strong>pastéis de nata</strong> 🥧.</p>
+          <p>When the owner, Ana, opens the special box, she shouts:</p>
+          <p><em>"Oh no! My favourite pastel de nata is gone!"</em></p>
+          <p>In the shop there were three people: <strong>João the postman</strong>, <strong>Inês the student</strong> and <strong>Tomás the tourist</strong>.</p>
+          <p class="clue">Clue: the thief left the pastry shop very quickly, because he had a delivery to make.</p>
+        `,
+        question: "Who is the main suspect after this clue?",
+        options: [
+          "João the postman",
+          "Inês the student",
+          "Tomás the tourist"
+        ],
+        correctIndex: 0,
+        hint: "Think: who usually makes <strong>deliveries</strong>?",
+      },
+      {
+        story: `
+          <p>The detective asks questions to the three people:</p>
+          <p>João says: <em>“I only drank a coffee ☕. Then I had to go deliver letters.”</em></p>
+          <p>Inês says: <em>“I’m studying. I don’t even like sweets.”</em></p>
+          <p>Tomás says: <em>“I’m taking photos of the city 📷 and I didn’t even go inside the shop.”</em></p>
+          <p class="clue">Clue: there is a napkin with cream on the table where someone drank coffee.</p>
+        `,
+        question: "Who probably ate the pastel de nata?",
+        options: [
+          "João the postman",
+          "Inês the student",
+          "Tomás the tourist"
+        ],
+        correctIndex: 0,
+        hint: "Look at the sentence about <strong>coffee</strong> and connect it to the creamy napkin.",
+      },
+      {
+        story: `
+          <p>Ana is not angry. She laughs and says:</p>
+          <p><em>“João, next time, ask first. I’ll give you a pastel de nata!”</em> 😊</p>
+          <p class="clue">Last question: let’s see if you really understood the story.</p>
+        `,
+        question: "Why did João take the pastel de nata?",
+        options: [
+          "Because he was late to deliver letters and took a snack.",
+          "Because he wanted to surprise Inês.",
+          "Because the tourist asked him to take the pastel."
+        ],
+        correctIndex: 0,
+        hint: "Remember the first clue: he had a <strong>delivery</strong> and left quickly.",
+      },
+    ]
+  };
+
+  const quizQuestionsLang = {
+    pt: [
+      {
+        before: "João é carteiro. Ele",
+        after: "cartas todos os dias.",
+        options: ["come", "lê", "entrega", "arruma"],
+        correct: "entrega",
+        icon: "📮"
+      },
+      {
+        before: "Na pastelaria, João",
+        after: "um café antes de sair.",
+        options: ["ouve", "bebe", "joga", "escreve"],
+        correct: "bebe",
+        icon: "☕"
+      },
+      {
+        before: "A senhora Ana",
+        after: "a pastelaria do bairro.",
+        options: ["mora", "tem", "estuda", "corre"],
+        correct: "tem",
+        icon: "👩‍🍳"
+      },
+      {
+        before: "O turista Tomás",
+        after: "fotografias da cidade.",
+        options: ["tira", "bebe", "diz", "vende"],
+        correct: "tira",
+        icon: "📷"
+      },
+      {
+        before: "Inês é estudante. Ela",
+        after: "na pastelaria enquanto lê.",
+        options: ["trabalha", "estuda", "dorme", "corre"],
+        correct: "estuda",
+        icon: "📚"
+      },
+    ],
+    en: [
+      {
+        before: "João is a postman. He",
+        after: "letters every day.",
+        options: ["eats", "reads", "delivers", "tidies"],
+        correct: "delivers",
+        icon: "📮"
+      },
+      {
+        before: "In the pastry shop, João",
+        after: "a coffee before leaving.",
+        options: ["listens", "drinks", "plays", "writes"],
+        correct: "drinks",
+        icon: "☕"
+      },
+      {
+        before: "Ana",
+        after: "the neighbourhood pastry shop.",
+        options: ["lives", "owns", "studies at", "runs in"],
+        correct: "owns",
+        icon: "👩‍🍳"
+      },
+      {
+        before: "Tomás the tourist",
+        after: "photos of the city.",
+        options: ["takes", "drinks", "says", "sells"],
+        correct: "takes",
+        icon: "📷"
+      },
+      {
+        before: "Inês is a student. She",
+        after: "in the pastry shop while she reads.",
+        options: ["works", "studies", "sleeps", "runs"],
+        correct: "studies",
+        icon: "📚"
+      },
+    ]
+  };
+
+  /* ================== ELEMENT REFERENCES ================== */
+  const hdrTitleEl = document.getElementById("hdr-title");
+  const hdrSubtitleEl = document.getElementById("hdr-subtitle");
+  const langLabelEl = document.getElementById("lang-label");
+  const btnPT = document.getElementById("btn-pt");
+  const btnEN = document.getElementById("btn-en");
+
+  const gameSectionTitleEl = document.getElementById("game-section-title");
+  const charAnaLabelEl = document.getElementById("char-ana-label");
+  const charJoaoLabelEl = document.getElementById("char-joao-label");
+  const charInesLabelEl = document.getElementById("char-ines-label");
+  const charTomasLabelEl = document.getElementById("char-tomas-label");
+  const detectiveTitleEl = document.getElementById("detective-title");
+  const detectiveSubtitleEl = document.getElementById("detective-subtitle");
+  const detectivePillEl = document.getElementById("detective-pill");
+  const wdStepLabelEl = document.getElementById("wd-step-label");
+  const wdScoreLabelEl = document.getElementById("wd-score-label");
+  const wdHintBtn = document.getElementById("wd-hint");
+  const wdNextBtn = document.getElementById("wd-next");
+
+  const wdStoryEl = document.getElementById("wd-story");
+  const wdQuestionEl = document.getElementById("wd-question");
+  const wdOptionsEl = document.getElementById("wd-options");
+  const wdFeedbackEl = document.getElementById("wd-feedback");
+  const wdStepEl = document.getElementById("wd-step");
+  const wdScoreEl = document.getElementById("wd-score");
+  const wdProgressFillEl = document.getElementById("wd-progress");
+  const anaCharacterEl = document.getElementById("personagem-ana");
+
+  const quizTitleEl = document.getElementById("quiz-title");
+  const quizSubtitleEl = document.getElementById("quiz-subtitle");
+  const quizPillEl = document.getElementById("quiz-pill");
+  const quizStepLabelEl = document.getElementById("quiz-step-label");
+  const quizScoreLabelEl = document.getElementById("quiz-score-label");
+  const quizBeforeEl = document.getElementById("quiz-before");
+  const quizAfterEl = document.getElementById("quiz-after");
+  const quizBlankEl = document.getElementById("quiz-blank");
+  const quizOptionsEl = document.getElementById("quiz-options");
+  const quizFeedbackEl = document.getElementById("quiz-feedback");
+  const quizIndexEl = document.getElementById("quiz-index");
+  const quizTotalEl = document.getElementById("quiz-total");
+  const quizScoreEl = document.getElementById("quiz-score");
+  const quizNextBtn = document.getElementById("quiz-next");
+  const quizResetBtn = document.getElementById("quiz-reset");
+  const quizResultsEl = document.getElementById("quiz-results");
+  const quizResultsListEl = document.getElementById("quiz-results-list");
+  const quizMiniIconEl = document.getElementById("quiz-mini-icon");
+  const quizResultsTitleEl = document.getElementById("quiz-results-title");
+
+  const plansTitleEl = document.getElementById("plans-title");
+  const plansSubtitleEl = document.getElementById("plans-subtitle");
+  const trialCard = document.getElementById("trial-card");
+  const trialBadge = document.getElementById("trial-badge");
+  const trialTitleEl = document.getElementById("trial-title");
+  const trialPriceEl = document.getElementById("trial-price");
+  const trialPerEl = document.getElementById("trial-per");
+  const trialFeaturesEl = document.getElementById("trial-features");
+  const trialButton = document.getElementById("trial-button");
+  const trialCountdown = document.getElementById("trial-countdown");
+
+  const basicTitleEl = document.getElementById("basic-title");
+  const basicPriceEl = document.getElementById("basic-price");
+  const basicPerEl = document.getElementById("basic-per");
+  const basicFeaturesEl = document.getElementById("basic-features");
+  const basicBtnEl = document.getElementById("basic-btn");
+  const basicMetaEl = document.getElementById("basic-meta");
+
+  const proTitleEl = document.getElementById("pro-title");
+  const proPriceEl = document.getElementById("pro-price");
+  const proPerEl = document.getElementById("pro-per");
+  const proBadgeEl = document.getElementById("pro-badge");
+  const proFeaturesEl = document.getElementById("pro-features");
+  const proBtnEl = document.getElementById("pro-btn");
+  const proMetaEl = document.getElementById("pro-meta");
+
+  const quizSection = document.getElementById("quiz-game");
+
+  /* ================== DETECTIVE GAME STATE ================== */
+  let wdIndex = 0;
+  let wdScore = 0;
+  let wdAnswered = false;
+  let detectiveFinished = false;
+
+  let quizIndex = 0;
+  let quizScore = 0;
+  let quizAnswered = false;
+  let userAnswers = [];
+
+  /* ================== LANGUAGE SWITCH RENDER ================== */
+
+  function applyStaticTexts() {
+    const t = langStatic[currentLang];
+    hdrTitleEl.textContent = t.hdrTitle;
+    hdrSubtitleEl.textContent = t.hdrSubtitle;
+    langLabelEl.textContent = t.langLabel;
+    btnPT.textContent = t.btnPT;
+    btnEN.textContent = t.btnEN;
+
+    gameSectionTitleEl.textContent = t.gameSectionTitle;
+    charAnaLabelEl.textContent = t.charAna;
+    charJoaoLabelEl.textContent = t.charJoao;
+    charInesLabelEl.textContent = t.charInes;
+    charTomasLabelEl.textContent = t.charTomas;
+
+    detectiveTitleEl.textContent = t.detectiveTitle;
+    detectiveSubtitleEl.textContent = t.detectiveSubtitle;
+    detectivePillEl.innerHTML = t.detectivePill;
+
+    wdStepLabelEl.innerHTML = `${t.wdStepLabelPrefix} <span id="wd-step">${wdIndex+1}</span>/${detectiveStepsLang[currentLang].length}`;
+    // re-bind step element
+    const newStep = document.getElementById("wd-step");
+    if (newStep) {
+      wdStepEl.textContent = newStep.textContent;
+    }
+
+    wdScoreLabelEl.innerHTML = `${t.wdScoreLabelPrefix} <span id="wd-score">${wdScore}</span>/${detectiveStepsLang[currentLang].length}`;
+    const newScore = document.getElementById("wd-score");
+    if (newScore) {
+      wdScoreEl.textContent = newScore.textContent;
+    }
+
+    wdHintBtn.textContent = t.wdHint;
+    wdNextBtn.textContent = t.wdNextConfirm;
+
+    quizTitleEl.textContent = t.quizTitle;
+    quizSubtitleEl.textContent = t.quizSubtitle;
+    quizPillEl.innerHTML = t.quizPill;
+    quizStepLabelEl.innerHTML = `${t.quizStepLabelPrefix} <span id="quiz-index">${quizIndex+1}</span>/<span id="quiz-total">${quizQuestionsLang[currentLang].length}</span>`;
+    quizScoreLabelEl.innerHTML = `${t.quizScoreLabelPrefix} <span id="quiz-score">${quizScore}</span>`;
+    quizResultsTitleEl.textContent = t.quizResultsTitle;
+    quizNextBtn.textContent = quizIndex === quizQuestionsLang[currentLang].length-1 ? t.quizNextFinal : t.quizNext;
+    quizResetBtn.textContent = t.quizReset;
+
+    plansTitleEl.textContent = t.plansTitle;
+    plansSubtitleEl.textContent = t.plansSubtitle;
+
+    trialTitleEl.textContent = t.trialTitle;
+    trialPriceEl.textContent = t.trialPrice;
+    trialPerEl.textContent = t.trialPer;
+    trialButton.textContent = t.trialBtn;
+    trialCountdown.textContent = t.trialCountdownInit;
+    trialBadge.textContent = t.trialBadge;
+
+    trialFeaturesEl.innerHTML = "";
+    t.trialFeatures.forEach(f => {
+      const li = document.createElement("li");
+      li.textContent = f;
+      trialFeaturesEl.appendChild(li);
+    });
+
+    basicTitleEl.textContent = t.basicTitle;
+    basicPriceEl.textContent = t.basicPrice;
+    basicPerEl.textContent = t.basicPer;
+    basicBtnEl.textContent = t.basicBtn;
+    basicMetaEl.textContent = t.basicMeta;
+    basicFeaturesEl.innerHTML = "";
+    t.basicFeatures.forEach(f => {
+      const li = document.createElement("li");
+      li.textContent = f;
+      basicFeaturesEl.appendChild(li);
+    });
+
+    proTitleEl.textContent = t.proTitle;
+    proPriceEl.textContent = t.proPrice;
+    proPerEl.textContent = t.proPer;
+    proBadgeEl.textContent = t.proBadge;
+    proBtnEl.textContent = t.proBtn;
+    proMetaEl.textContent = t.proMeta;
+    proFeaturesEl.innerHTML = "";
+    t.proFeatures.forEach(f => {
+      const li = document.createElement("li");
+      li.textContent = f;
+      proFeaturesEl.appendChild(li);
+    });
+  }
+
+  /* ================== DETECTIVE GAME ================== */
+
+  function mostrarAnaZangada() {
+    anaCharacterEl.classList.remove("happy");
+    anaCharacterEl.classList.add("angry");
+    setTimeout(() => {
+      anaCharacterEl.classList.remove("angry");
+    }, 1500);
+  }
+
+  function mostrarAnaFeliz() {
+    anaCharacterEl.classList.remove("angry");
+    anaCharacterEl.classList.add("happy");
+    setTimeout(() => {
+      anaCharacterEl.classList.remove("happy");
+    }, 1500);
+  }
+
+  function renderDetectiveStep() {
+    const steps = detectiveStepsLang[currentLang];
+    const t = langStatic[currentLang];
+    const step = steps[wdIndex];
+    wdStoryEl.innerHTML = step.story.trim();
+    wdQuestionEl.innerHTML = step.question;
+    wdOptionsEl.innerHTML = "";
+    wdFeedbackEl.textContent = "";
+    wdFeedbackEl.className = "feedback";
+    wdStepEl.textContent = wdIndex + 1;
+    wdScoreEl.textContent = wdScore;
+    wdProgressFillEl.style.width =
+      (wdIndex / steps.length) * 100 + "%";
+    wdAnswered = false;
+    wdNextBtn.textContent = t.wdNextConfirm;
+
+    step.options.forEach((opt, idx) => {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "wd-answer";
+      input.value = idx;
+      label.appendChild(input);
+      label.insertAdjacentText("beforeend", opt);
+      wdOptionsEl.appendChild(label);
+    });
+
+    if (wdIndex === 0) {
+      mostrarAnaZangada();
+    }
+  }
+
+  function getSelectedDetectiveOption() {
+    const checked = wdOptionsEl.querySelector("input[type='radio']:checked");
+    if (!checked) return null;
+    return parseInt(checked.value, 10);
+  }
+
+  wdNextBtn.addEventListener("click", () => {
+    const steps = detectiveStepsLang[currentLang];
+    const t = langStatic[currentLang];
+
+    if (detectiveFinished) {
+      desbloquearQuestionario();
+      return;
+    }
+
+    if (!wdAnswered) {
+      const step = steps[wdIndex];
+      const selected = getSelectedDetectiveOption();
+      if (selected === null) {
+        wdFeedbackEl.textContent = t.wdChooseOption;
+        return;
+      }
+
+      wdAnswered = true;
+      if (selected === step.correctIndex) {
+        wdFeedbackEl.textContent = t.wdGood;
+        wdFeedbackEl.classList.add("ok");
+        wdScore++;
+        wdScoreEl.textContent = wdScore;
+        if (wdIndex === steps.length - 1) {
+          mostrarAnaFeliz();
+        }
+      } else {
+        wdFeedbackEl.textContent = t.wdBad;
+        wdFeedbackEl.classList.add("bad");
+        mostrarAnaZangada();
+      }
+
+      wdOptionsEl.querySelectorAll("input[type='radio']").forEach((r) => {
+        r.disabled = true;
+      });
+
+      if (wdIndex === steps.length - 1) {
+        wdNextBtn.textContent = t.wdEndQuestion.includes("quiz") ? t.wdNextGoToQuiz : t.wdNextGoToQuiz;
+      } else {
+        wdNextBtn.textContent = currentLang === "pt"
+          ? "Ir para a próxima pista →"
+          : "Go to the next clue →";
+      }
+    } else {
+      if (wdIndex < detectiveStepsLang[currentLang].length - 1) {
+        wdIndex++;
+        renderDetectiveStep();
+      } else {
+        terminarJogoDetetive();
+      }
+    }
+  });
+
+  wdHintBtn.addEventListener("click", () => {
+    const steps = detectiveStepsLang[currentLang];
+    const step = steps[wdIndex];
+    wdFeedbackEl.innerHTML = step.hint;
+    wdFeedbackEl.classList.remove("bad");
+    wdFeedbackEl.classList.add("ok");
+  });
+
+  function terminarJogoDetetive() {
+    const steps = detectiveStepsLang[currentLang];
+    const t = langStatic[currentLang];
+    detectiveFinished = true;
+    wdProgressFillEl.style.width = "100%";
+
+    wdStoryEl.innerHTML = t.wdEndStory(wdScore, steps.length);
+    wdQuestionEl.textContent = t.wdEndQuestion;
+    wdOptionsEl.innerHTML = "";
+    wdFeedbackEl.textContent = "";
+    wdHintBtn.classList.add("hidden");
+    wdNextBtn.textContent = t.wdNextGoToQuiz;
+  }
+
+  function desbloquearQuestionario() {
+    quizSection.classList.remove("hidden");
+    quizSection.scrollIntoView({ behavior: "smooth" });
+  }
+
+  /* ================== QUIZ GAME ================== */
+
+  function baralharArray(arr) {
+    return [...arr].sort(() => Math.random() - 0.5);
+  }
+
+  function initQuizState() {
+    const questions = quizQuestionsLang[currentLang];
+    quizTotalEl.textContent = questions.length;
+    userAnswers = questions.map(() => ({ chosen: null }));
+    quizIndex = 0;
+    quizScore = 0;
+    quizScoreEl.textContent = "0";
+    quizAnswered = false;
+  }
+
+  function mostrarPerguntaQuiz() {
+    const t = langStatic[currentLang];
+    const questions = quizQuestionsLang[currentLang];
+    const q = questions[quizIndex];
+
+    quizBeforeEl.textContent = q.before;
+    quizAfterEl.textContent = q.after;
+    quizBlankEl.textContent = "______";
+    quizMiniIconEl.textContent = q.icon || "🥧";
+    quizIndexEl.textContent = quizIndex + 1;
+    quizFeedbackEl.textContent = "";
+    quizFeedbackEl.className = "feedback";
+    quizOptionsEl.innerHTML = "";
+    quizResultsEl.classList.add("hidden");
+    quizResultsListEl.innerHTML = "";
+
+    const baralhadas = baralharArray(q.options);
+    baralhadas.forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.textContent = opt;
+      btn.addEventListener("click", () => tratarRespostaQuiz(opt, btn));
+      quizOptionsEl.appendChild(btn);
+    });
+
+    quizNextBtn.textContent =
+      quizIndex === questions.length - 1 ? t.quizNextFinal : t.quizNext;
+  }
+
+  function tratarRespostaQuiz(answer, btnEl) {
+    if (quizAnswered) return;
+    quizAnswered = true;
+
+    const t = langStatic[currentLang];
+    const questions = quizQuestionsLang[currentLang];
+    const q = questions[quizIndex];
+    const allBtns = quizOptionsEl.querySelectorAll(".option-btn");
+    allBtns.forEach((b) => (b.disabled = true));
+
+    quizBlankEl.textContent = answer;
+    userAnswers[quizIndex].chosen = answer;
+
+    if (answer === q.correct) {
+      btnEl.classList.add("correct");
+      quizFeedbackEl.textContent = t.quizGood;
+      quizFeedbackEl.classList.add("ok");
+      quizScore++;
+      quizScoreEl.textContent = quizScore;
+    } else {
+      btnEl.classList.add("wrong");
+      quizFeedbackEl.textContent = t.quizBad(q.correct);
+      quizFeedbackEl.classList.add("bad");
+      allBtns.forEach((b) => {
+        if (b.textContent === q.correct) {
+          b.classList.add("correct");
+        }
+      });
+    }
+  }
+
+  function mostrarResultadosFinais() {
+    const t = langStatic[currentLang];
+    const questions = quizQuestionsLang[currentLang];
+
+    quizResultsEl.classList.remove("hidden");
+    quizResultsListEl.innerHTML = "";
+
+    questions.forEach((q, index) => {
+      const chosen = userAnswers[index].chosen;
+      const correta = q.correct;
+      const acertou = chosen === correta;
+
+      const item = document.createElement("div");
+      item.className = "result-item " + (acertou ? "ok" : "bad");
+
+      const frase = document.createElement("div");
+      frase.className = "result-sentence";
+      frase.innerHTML = `${q.before} <strong>${correta}</strong> ${q.after}`;
+
+      const detalhe = document.createElement("div");
+      detalhe.className = "result-detail";
+
+      if (chosen === null) {
+        detalhe.textContent = t.quizNoAnswer;
+      } else if (acertou) {
+        detalhe.textContent = t.quizCorrectDetail(chosen);
+      } else {
+        detalhe.textContent = t.quizWrongDetail(chosen, correta);
+      }
+
+      item.appendChild(frase);
+      item.appendChild(detalhe);
+      quizResultsListEl.appendChild(item);
+    });
+
+    quizFeedbackEl.textContent = t.quizFinalScore(quizScore, questions.length);
+    quizFeedbackEl.classList.remove("bad");
+    quizFeedbackEl.classList.add("ok");
+  }
+
+  quizNextBtn.addEventListener("click", () => {
+    const t = langStatic[currentLang];
+    const questions = quizQuestionsLang[currentLang];
+
+    if (!quizAnswered) {
+      quizFeedbackEl.textContent = t.quizChooseFirst;
+      return;
+    }
+
+    if (quizIndex < questions.length - 1) {
+      quizIndex++;
+      quizAnswered = false;
+      mostrarPerguntaQuiz();
+    } else {
+      mostrarResultadosFinais();
+    }
+  });
+
+  quizResetBtn.addEventListener("click", () => {
+    initQuizState();
+    mostrarPerguntaQuiz();
+  });
+
+  /* ================== TRIAL LOGIC ================== */
+  const TRIAL_DAYS = 30;
+  const STORAGE_KEY = "pl_trial_start";
+
+  trialButton.addEventListener("click", (e) => {
+    e.preventDefault();
+    const t = langStatic[currentLang];
+    let start = localStorage.getItem(STORAGE_KEY);
+    if (!start) {
+      const now = Date.now();
+      localStorage.setItem(STORAGE_KEY, String(now));
+      start = String(now);
+      alert(t.trialAlertStart);
+    } else {
+      alert(t.trialAlertExists);
+    }
+    updateTrialUI();
+  });
+
+  function updateTrialUI() {
+    const t = langStatic[currentLang];
+    const stored = localStorage.getItem(STORAGE_KEY);
+
+    if (!stored) {
+      trialCountdown.textContent = t.trialCountdownClick;
+      trialButton.classList.remove("disabled");
+      trialButton.textContent = t.trialBtn;
+      trialBadge.textContent = t.trialBadge;
+      trialBadge.classList.remove("expired");
+      trialCard.classList.remove("expired");
+      return;
+    }
+
+    const startMs  = parseInt(stored, 10);
+    const now      = Date.now();
+    const msPassed = now - startMs;
+    const msTotal  = TRIAL_DAYS * 24 * 60 * 60 * 1000;
+    const msLeft   = msTotal - msPassed;
+
+    if (msLeft <= 0) {
+      trialCard.classList.add("expired");
+      trialBadge.classList.add("expired");
+      trialBadge.textContent = t.trialBadgeExpired;
+      trialButton.classList.add("disabled");
+      trialButton.textContent = t.trialBtnExpired;
+      trialCountdown.textContent = t.trialCountdownExpired;
+      return;
+    }
+
+    const daysLeft  = Math.floor(msLeft / (1000 * 60 * 60 * 24));
+    const hoursLeft = Math.floor((msLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minsLeft  = Math.floor((msLeft % (1000 * 60 * 60)) / (1000 * 60));
+
+    let text;
+    if (daysLeft > 0) {
+      text = t.trialTimeLeftDays(daysLeft, hoursLeft);
+    } else if (hoursLeft > 0) {
+      text = t.trialTimeLeftHours(hoursLeft, minsLeft);
+    } else {
+      text = t.trialTimeLeftMinutes(minsLeft);
+    }
+
+    trialCountdown.textContent = text;
+    trialButton.classList.remove("disabled");
+    trialBadge.textContent = t.trialBadgeActive;
+    trialBadge.classList.remove("expired");
+    trialCard.classList.remove("expired");
+  }
+
+  /* ================== LANGUAGE SWITCH EVENTS ================== */
+
+  btnPT.addEventListener("click", () => {
+    currentLang = "pt";
+    btnPT.classList.add("active");
+    btnEN.classList.remove("active");
+    resetAllAndRender();
+  });
+
+  btnEN.addEventListener("click", () => {
+    currentLang = "en";
+    btnEN.classList.add("active");
+    btnPT.classList.remove("active");
+    resetAllAndRender();
+  });
+
+  function resetAllAndRender() {
+    // reset game state
+    wdIndex = 0;
+    wdScore = 0;
+    wdAnswered = false;
+    detectiveFinished = false;
+    quizSection.classList.add("hidden");
+    anaCharacterEl.classList.remove("angry", "happy");
+    wdProgressFillEl.style.width = "0%";
+
+    initQuizState();
+    applyStaticTexts();
+    renderDetectiveStep();
+    mostrarPerguntaQuiz();
+    updateTrialUI();
+  }
+
+  // initial render
+  resetAllAndRender();
+  setInterval(updateTrialUI, 60 * 1000);
+</script>
+</body>
+</html>
